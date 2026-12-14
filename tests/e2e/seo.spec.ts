@@ -110,3 +110,25 @@ test("favicons are served", async ({ request }) => {
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });
+
+test("the web manifest and every icon it lists are served", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(href).toBe("/site.webmanifest");
+  const manifest = (await (await request.get(href!)).json()) as {
+    icons: { src: string; type: string }[];
+  };
+  expect(manifest.icons.length).toBeGreaterThan(0);
+  for (const icon of [
+    ...manifest.icons,
+    { src: "/favicon.svg", type: "image/svg+xml" },
+    { src: "/apple-touch-icon.png", type: "image/png" },
+  ]) {
+    const res = await request.get(icon.src);
+    expect(res.status(), icon.src).toBe(200);
+    expect(res.headers()["content-type"]).toContain(icon.type);
+  }
+});

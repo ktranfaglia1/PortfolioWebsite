@@ -3,6 +3,7 @@ import { Menu, Search, X } from "@lucide/astro";
 import { site } from "../../site.config";
 import Container from "./Container.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+import Logo from "../ui/Logo.astro";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -21,12 +22,11 @@ function isActive(href: string): boolean {
       href="/"
       class="group inline-flex items-center gap-2.5 justify-self-start rounded-md text-[0.9375rem] font-semibold tracking-tight text-fg"
     >
-      <span
-        aria-hidden="true"
-        class="inline-flex size-7 items-center justify-center rounded-lg border border-line bg-surface-2 font-mono text-[0.6875rem] font-medium tracking-[-0.04em] text-accent transition-colors group-hover:border-accent/50"
-      >
-        KT
-      </span>
+      <Logo
+        mark="glaux"
+        size={30}
+        class="text-fg transition-transform duration-300 ease-snappy group-hover:-rotate-6 motion-reduce:transition-none"
+      />
       {site.name}
     </a>
 

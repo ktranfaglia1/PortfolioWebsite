@@ -1,0 +1,64 @@
+---
+/**
+ * One of the two logos, inline. Lines follow the text color; the eyes / olive
+ * use the accent (so the Konami accent cycle recolors them too). Geometry
+ * lives in src/lib/logo.ts.
+ */
+import { LOGO, STROKE, type LogoMark } from "../../lib/logo";
+
+interface Props {
+  mark: LogoMark;
+  /** Rendered size in px (square). */
+  size?: number;
+  /** Accessible name. Omit when visible text next to it already names it. */
+  label?: string;
+  class?: string;
+}
+
+const { mark, size = 28, label, class: className } = Astro.props;
+const g = LOGO[mark];
+---
+
+<svg
+  viewBox={g.viewBox}
+  width={size}
+  height={size}
+  class:list={["shrink-0", className]}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  focusable="false"
+>
+  <g
+    fill="none"
+    stroke="currentColor"
+    stroke-width={STROKE}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    {g.lines.map((s) =>
+      s.tag === "path" ? (
+        <path d={s.d} />
+      ) : (
+        <circle cx={s.cx} cy={s.cy} r={s.r} />
+      ),
+    )}
+  </g>
+  <g
+    fill="currentColor"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linejoin="round"
+  >
+    {g.solids.map((s) => s.tag === "path" && <path d={s.d} />)}
+  </g>
+  <g class="text-accent" fill="currentColor">
+    {g.accent.map((s) =>
+      s.tag === "circle" ? (
+        <circle cx={s.cx} cy={s.cy} r={s.r} />
+      ) : (
+        <path d={s.d} />
+      ),
+    )}
+  </g>
+</svg>

@@ -15,6 +15,7 @@ import AccentText from "../components/ui/AccentText.astro";
 import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
 import ImagePlaceholder from "../components/ui/ImagePlaceholder.astro";
+import Logo from "../components/ui/Logo.astro";
 import Section from "../components/ui/Section.astro";
 import Tag from "../components/ui/Tag.astro";
 import Timeline from "../components/ui/Timeline.astro";
@@ -142,6 +143,36 @@ const chessBot = featured.find((p) => p.id === "transformer-chess-bot");
         </a>
         .
       </p>
+    </div>
+  </Section>
+
+  <Section
+    id="logos"
+    eyebrow="Brand"
+    title="Logos"
+    description="Glaux is the primary mark (header, favicon, app icons). The olive KT is the signature (footer, share images). Never side by side as one lockup."
+  >
+    <div class="grid gap-6 sm:grid-cols-2">
+      {(["glaux", "monogram"] as const).map((mark) => (
+        <div class="flex flex-wrap items-end gap-6 rounded-2xl border border-line bg-surface p-6">
+          <Logo
+            mark={mark}
+            size={128}
+            class="text-fg"
+            label={mark === "glaux" ? "Glaux" : "Olive KT"}
+          />
+          <Logo mark={mark} size={48} class="text-fg" />
+          <Logo mark={mark} size={32} class="text-fg" />
+          <Logo mark={mark} size={16} class="text-fg" />
+          <span class="flex size-16 items-center justify-center rounded-xl bg-accent">
+            <Logo
+              mark={mark}
+              size={44}
+              class="text-accent-fg [&_.text-accent]:text-canvas"
+            />
+          </span>
+        </div>
+      ))}
     </div>
   </Section>
 

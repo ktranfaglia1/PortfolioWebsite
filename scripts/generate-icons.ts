@@ -1,44 +1,21 @@
 /**
- * Generates the favicon set in public/ from the "KT" monogram:
- * favicon.svg, favicon.ico (32px PNG inside an ICO container), and
- * apple-touch-icon.png (180px). Run with `pnpm icons` after changing the mark.
+ * Generates the icon set in public/ from the Glaux mark (src/lib/logo.ts):
+ * favicon.svg, favicon.ico (32px PNG inside an ICO container),
+ * apple-touch-icon.png (180px), icon-192.png and icon-512.png (Android and
+ * the web manifest; maskable, so the mark sits inside the 80% safe zone), and
+ * site.webmanifest. Run with `pnpm icons` after changing the mark.
+ *
+ * Colors mirror the dark tokens in src/styles/global.css (keep in sync).
  */
-import { readFile, writeFile } from "node:fs/promises";
-import satori from "satori";
+import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { logoSvg } from "../src/lib/logo.ts";
+import { site } from "../src/site.config.ts";
 
-const mono = await readFile(
-  "node_modules/@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff",
-);
-
-async function monogramSvg(size: number, radius: number): Promise<string> {
-  return satori(
-    {
-      type: "div",
-      props: {
-        style: {
-          width: size,
-          height: size,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: radius,
-          backgroundColor: "#15171b",
-          color: "#b49cfb",
-          fontFamily: "Geist Mono",
-          fontSize: size * 0.44,
-          letterSpacing: -size * 0.02,
-        },
-        children: "KT",
-      },
-    } as never,
-    {
-      width: size,
-      height: size,
-      fonts: [{ name: "Geist Mono", data: mono, weight: 500 }],
-    },
-  );
-}
+const tile = "#15171b";
+const fg = "#f2f3f5";
+const accent = "#b49cfb";
+const canvas = "#0b0c0f";
 
 /** Wrap one PNG in an ICO container (PNG-in-ICO is supported everywhere). */
 function pngToIco(png: Buffer, size: number): Buffer {
@@ -56,14 +33,58 @@ function pngToIco(png: Buffer, size: number): Buffer {
   return Buffer.concat([header, entry, png]);
 }
 
-const svg = await monogramSvg(64, 14);
-await writeFile("public/favicon.svg", svg);
+const glaux = (size: number, radius: number, scale: number) =>
+  logoSvg("glaux", { size, fg, accent, background: tile, radius, scale });
+const png = (svg: string, size: number) =>
+  sharp(Buffer.from(svg)).resize(size, size).png().toBuffer();
 
-const png32 = await sharp(Buffer.from(svg)).resize(32, 32).png().toBuffer();
-await writeFile("public/favicon.ico", pngToIco(png32, 32));
+// Browser tabs: a rounded tile, the owl filling most of it.
+const favicon = glaux(64, 14, 0.84);
+await writeFile("public/favicon.svg", favicon);
+await writeFile("public/favicon.ico", pngToIco(await png(favicon, 32), 32));
 
 // iOS masks its own rounded corners, so the touch icon is a full square.
-const touch = await monogramSvg(180, 0);
-await sharp(Buffer.from(touch)).png().toFile("public/apple-touch-icon.png");
+await writeFile(
+  "public/apple-touch-icon.png",
+  await png(glaux(180, 0, 0.68), 180),
+);
 
-console.log("Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png");
+// Android crops maskable icons to a circle or squircle: keep the owl in the
+// middle 60% so the ear tufts survive any mask.
+for (const size of [192, 512]) {
+  await writeFile(
+    `public/icon-${size}.png`,
+    await png(glaux(size, 0, 0.6), size),
+  );
+}
+
+const manifest = {
+  name: site.name,
+  short_name: site.name.split(" ")[0],
+  start_url: "/",
+  display: "standalone",
+  background_color: canvas,
+  theme_color: canvas,
+  icons: [
+    {
+      src: "/icon-192.png",
+      sizes: "192x192",
+      type: "image/png",
+      purpose: "any maskable",
+    },
+    {
+      src: "/icon-512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "any maskable",
+    },
+  ],
+};
+await writeFile(
+  "public/site.webmanifest",
+  `${JSON.stringify(manifest, null, 2)}\n`,
+);
+
+console.log(
+  "Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, site.webmanifest",
+);

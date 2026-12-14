@@ -53,6 +53,11 @@ const {
         <ArrowLeft size={16} aria-hidden="true" /> {back.label}
       </a>
     )}
+    {Astro.slots.has("mark") && (
+      <div class="mb-8">
+        <slot name="mark" />
+      </div>
+    )}
     {eyebrow && (
       <p class="mb-5 font-mono text-xs tracking-[0.2em] text-fg-subtle uppercase">
         {eyebrow}

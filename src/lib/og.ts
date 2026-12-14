@@ -7,9 +7,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import satori from "satori";
 import sharp from "sharp";
+import { logoSvg } from "./logo";
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 const PADDING = 72;
+/** Monogram size in the card's top-left corner. */
+const MARK = 76;
 const CONTENT_WIDTH = OG_SIZE.width - PADDING * 2;
 
 const color = {
@@ -40,6 +43,24 @@ const h = (
     children: children.filter((c) => c !== false && c !== undefined),
   },
 });
+
+/** The olive KT monogram as a PNG data URI (Satori draws images exactly). */
+let monogram: Promise<string> | undefined;
+function loadMonogram(size: number) {
+  monogram ??= sharp(
+    Buffer.from(
+      logoSvg("monogram", {
+        size: size * 2,
+        fg: color.fg,
+        accent: color.accent,
+      }),
+    ),
+  )
+    .png()
+    .toBuffer()
+    .then((png) => `data:image/png;base64,${png.toString("base64")}`);
+  return monogram;
+}
 
 let fonts:
   | Promise<{ name: string; data: Buffer; weight: 400 | 500 | 600 }[]>
@@ -90,23 +111,15 @@ export async function renderOgImage(input: OgInput): Promise<Buffer> {
     h(
       "div",
       { display: "flex", alignItems: "center", gap: 20 },
-      h(
-        "div",
-        {
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 64,
-          height: 64,
-          borderRadius: 16,
-          border: `2px solid ${color.line}`,
-          backgroundColor: color.surface,
-          color: color.accent,
-          fontFamily: "Geist Mono",
-          fontSize: 26,
+      {
+        type: "img",
+        props: {
+          src: await loadMonogram(MARK),
+          width: MARK,
+          height: MARK,
+          style: { width: MARK, height: MARK },
         },
-        "KT",
-      ),
+      },
       h(
         "div",
         { fontFamily: "Geist Mono", fontSize: 26, color: color.muted },

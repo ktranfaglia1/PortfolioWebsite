@@ -4,6 +4,7 @@ import { site } from "../../site.config";
 import { github, linkedin } from "../../icons/brands";
 import BrandIcon from "../ui/BrandIcon.astro";
 import Container from "./Container.astro";
+import Logo from "../ui/Logo.astro";
 
 const year = new Date().getFullYear();
 
@@ -20,12 +21,7 @@ const links = [
   <Container class="py-8">
     <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 font-mono text-xs tracking-[-0.04em] text-accent"
-        >
-          KT
-        </span>
+        <Logo mark="monogram" size={40} class="text-fg" />
         <div>
           <p class="text-sm font-medium text-fg">{site.name}</p>
           <p class="text-sm text-fg-subtle">
