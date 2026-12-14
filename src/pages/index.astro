@@ -1,4 +1,5 @@
 ---
+import { sectionY } from "../lib/rhythm";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -333,7 +334,7 @@ const moreLink =
     <a slot="header" href="/resume#skills" class:list={[moreLink, "mt-4"]}>
       All skills <ArrowRight size={14} aria-hidden="true" />
     </a>
-    <div class="grid gap-10 sm:grid-cols-3 xl:grid-cols-5">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-10 xl:grid-cols-5">
       {skillGroups.map((g) => (
         <div>
           <h3 class={label}>{g.data.label}</h3>
@@ -341,7 +342,7 @@ const moreLink =
             {g.data.items.map((s) => {
               const mark = s.icon ? getSkillIcon(s.icon) : undefined;
               return (
-                <li class="flex items-center gap-2.5">
+                <li class="flex items-center gap-2.5 break-words">
                   {mark ? (
                     <BrandIcon
                       icon={mark}
@@ -374,7 +375,12 @@ const moreLink =
     class="relative isolate overflow-hidden border-t border-line"
   >
     <HeroGlow class="opacity-50" />
-    <Container class="grid gap-14 pt-24 pb-4 lg:grid-cols-12 lg:items-end lg:gap-10 xl:pt-28">
+    <Container
+      class:list={[
+        sectionY,
+        "grid gap-14 lg:grid-cols-12 lg:items-end lg:gap-10",
+      ]}
+    >
       <div class="lg:col-span-7">
         <p class={label} aria-hidden="true">
           05

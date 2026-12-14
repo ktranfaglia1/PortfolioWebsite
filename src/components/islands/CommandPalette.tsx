@@ -73,7 +73,10 @@ export default function CommandPalette({
       onOpenChange={setOpen}
       label="Command palette"
       loop
-      overlayClassName="fixed inset-0 z-50 bg-canvas/70 backdrop-blur-sm"
+      // A plain dim, no backdrop-blur: the dialog's height changes on every
+      // keystroke, and a full-screen blur re-renders the page behind it each
+      // time, which made typing lag (about 4x slower per keystroke).
+      overlayClassName="fixed inset-0 z-50 bg-canvas/85"
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-surface shadow-card"
     >
       <Command.Input

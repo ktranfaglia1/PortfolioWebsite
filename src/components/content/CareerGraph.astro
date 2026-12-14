@@ -96,6 +96,11 @@ const firstOfLane = new Set(
   lanes.map((_, lane) => rows.findIndex((r) => r.lane === lane)),
 );
 
+/** Phones show only the newest rows until "Show full history" is pressed:
+ *  the timelines below repeat every entry in detail. */
+const MOBILE_ROWS = 8;
+const hiddenOnMobile = Math.max(rows.length - MOBILE_ROWS, 0);
+
 const LANE_W = 20;
 const DOT_Y = 26;
 const graphWidth = lanes.length * LANE_W;
@@ -116,7 +121,12 @@ const laneX = (lane: number) => LANE_W / 2 + lane * LANE_W;
     ))}
   </ul>
 
-  <ol class="mt-6" aria-label="Career history, newest first">
+  <ol
+    id="career-graph-rows"
+    class="mt-6"
+    aria-label="Career history, newest first"
+    data-graph-rows
+  >
     {rows.map((r, i) => {
       const lane = lanes[r.lane]!;
       return (
@@ -216,4 +226,42 @@ const laneX = (lane: number) => LANE_W / 2 + lane * LANE_W;
       );
     })}
   </ol>
+  {hiddenOnMobile > 0 && (
+    <button
+      type="button"
+      hidden
+      data-graph-more
+      aria-controls="career-graph-rows"
+      aria-expanded="false"
+      class="mt-2 ml-24 text-sm font-medium text-accent underline-offset-4 hover:underline sm:hidden"
+    >
+      {`Show full history (${hiddenOnMobile} more)`}
+    </button>
+  )}
 </div>
+
+<style>
+  /* The script sets data-collapsed, so without JS every row shows.
+     n + 9 is MOBILE_ROWS + 1 (CSS selectors can't read variables). */
+  @media (width < 40rem) {
+    [data-graph-rows][data-collapsed] > li:nth-child(n + 9) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const rows = document.querySelector<HTMLElement>("[data-graph-rows]");
+  const more = document.querySelector<HTMLButtonElement>("[data-graph-more]");
+  if (rows && more) {
+    rows.dataset.collapsed = "";
+    more.hidden = false;
+    more.addEventListener("click", () => {
+      delete rows.dataset.collapsed;
+      more.setAttribute("aria-expanded", "true");
+      more.hidden = true;
+      // Keep keyboard users in place: focus the first newly shown row.
+      rows.querySelector<HTMLElement>("li:nth-child(9) a")?.focus();
+    });
+  }
+</script>

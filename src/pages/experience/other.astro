@@ -19,7 +19,7 @@ const entries = await getExperience("other");
   />
   {/* No top padding: the header's bottom padding is the gap, and the intro
        leads straight into the timeline it describes. */}
-  <Container class="pb-8">
+  <Container>
     <Timeline>
       {entries.map((e) => (
         <ExperienceItem entry={e} level={2} />

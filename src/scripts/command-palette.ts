@@ -84,8 +84,10 @@ export function initCommandPalette(): void {
     "[data-palette-trigger]",
   )) {
     trigger.addEventListener("click", openPalette);
-    // Warm the chunk when the visitor shows intent.
+    // Warm the chunk when the visitor shows intent. Touch has no hover, so
+    // pointerdown starts the download while the finger is still down.
     trigger.addEventListener("pointerenter", () => void load(), { once: true });
+    trigger.addEventListener("pointerdown", () => void load(), { once: true });
     trigger.addEventListener("focus", () => void load(), { once: true });
   }
 }

@@ -1,4 +1,5 @@
 ---
+import { sectionY } from "../../lib/rhythm";
 import { ArrowRight, Award, GraduationCap } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/layout/Container.astro";
@@ -187,7 +188,7 @@ const label = "font-mono text-xs tracking-[0.2em] text-fg-subtle uppercase";
   </Section>
 
   <section class="border-t border-line" aria-labelledby="other-title">
-    <Container class="py-16 sm:py-20">
+    <Container class={sectionY}>
       <a
         href="/experience/other"
         class="group flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"

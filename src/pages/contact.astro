@@ -1,4 +1,5 @@
 ---
+import { sectionY } from "../lib/rhythm";
 import {
   ArrowDownToLine,
   CircleCheck,
@@ -47,7 +48,7 @@ const profiles = [
   />
 
   <div class="border-t border-line">
-    <Container class="grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:gap-10 xl:py-24">
+    <Container class:list={[sectionY, "grid gap-12 lg:grid-cols-12 lg:gap-10"]}>
       <div class="lg:col-span-7">
         <p class="mb-8 flex items-baseline gap-3 font-mono text-xs tracking-[0.2em] text-fg-subtle uppercase">
           <span class="text-accent" aria-hidden="true">

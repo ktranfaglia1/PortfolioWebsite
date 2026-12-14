@@ -147,3 +147,61 @@ test("Konami code cycles the accent color", async ({ page }) => {
     page.getByRole("status").filter({ hasText: "Achievement unlocked" }),
   ).toBeVisible();
 });
+
+test.describe("career graph on phones", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("shows the newest rows until expanded", async ({ page }) => {
+    await page.goto("/experience");
+    const rows = page.locator("[data-graph-rows] > li");
+    const total = await rows.count();
+    expect(total).toBeGreaterThan(8);
+    await expect(page.locator("[data-graph-rows] > li:visible")).toHaveCount(8);
+
+    const more = page.getByRole("button", { name: /Show full history/ });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(page.locator("[data-graph-rows] > li:visible")).toHaveCount(
+      total,
+    );
+    await expect(more).toBeHidden();
+    await expect(rows.nth(8).getByRole("link")).toBeFocused();
+  });
+
+  test("shows every row without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    await page.goto("/experience");
+    const rows = page.locator("[data-graph-rows] > li");
+    await expect(page.locator("[data-graph-rows] > li:visible")).toHaveCount(
+      await rows.count(),
+    );
+    await expect(page.locator("[data-graph-more]")).toBeHidden();
+    await context.close();
+  });
+});
+
+test("career graph shows every row on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/experience");
+  const rows = page.locator("[data-graph-rows] > li");
+  await expect(page.locator("[data-graph-rows] > li:visible")).toHaveCount(
+    await rows.count(),
+  );
+  await expect(page.locator("[data-graph-more]")).toBeHidden();
+});
+
+// A full-screen backdrop-filter re-renders the page behind the palette on
+// every keystroke (the list resizes the dialog), which made typing lag.
+test("command palette overlay doesn't blur the page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search and commands" }).click();
+  const overlay = page.locator("[cmdk-overlay]");
+  await expect(overlay).toBeVisible();
+  expect(
+    await overlay.evaluate((el) => getComputedStyle(el).backdropFilter),
+  ).toBe("none");
+});

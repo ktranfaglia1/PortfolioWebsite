@@ -29,7 +29,9 @@ const links = [
         <div>
           <p class="text-sm font-medium text-fg">{site.name}</p>
           <p class="text-sm text-fg-subtle">
-            {`${site.headline} · ${site.location}`}
+            {site.headline}
+            <span class="hidden sm:inline">{" · "}</span>
+            <span class="block sm:inline">{site.location}</span>
           </p>
         </div>
       </div>

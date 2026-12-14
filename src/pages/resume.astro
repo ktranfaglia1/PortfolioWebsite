@@ -1,4 +1,5 @@
 ---
+import { sectionY } from "../lib/rhythm";
 import { Download, FileText } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/layout/Container.astro";
@@ -64,7 +65,7 @@ const row =
   </PageHeader>
 
   <div class="border-t border-line">
-    <Container class="grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:gap-10 xl:py-24">
+    <Container class:list={[sectionY, "grid gap-12 lg:grid-cols-12 lg:gap-10"]}>
       <div class="space-y-14 lg:col-span-7 xl:col-span-6">
         <section aria-labelledby="r-experience">
           <h2 id="r-experience" class={heading}>
