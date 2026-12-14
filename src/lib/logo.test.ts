@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { LOGO, logoSvg, markMarkup, type LogoMark } from "./logo";
+import {
+  FAVICON_VIEWBOX,
+  LOGO,
+  faviconSvg,
+  logoSvg,
+  markMarkup,
+  type LogoMark,
+} from "./logo";
 
 const marks = Object.keys(LOGO) as LogoMark[];
 
@@ -41,4 +48,42 @@ describe("logoSvg", () => {
     const svg = logoSvg("glaux", { size: 32, fg: "#fff", accent: "#000" });
     expect(svg).not.toContain("<rect");
   });
+});
+
+describe("faviconSvg", () => {
+  const svg = faviconSvg({
+    light: { fg: "#1f2125", accent: "#6d3fd6" },
+    dark: { fg: "#f2f3f5", accent: "#b49cfb" },
+  });
+
+  it("has no background and switches ink with the color scheme", () => {
+    expect(svg).not.toContain("<rect");
+    expect(svg).toContain("svg{color:#1f2125}");
+    expect(svg).toContain(
+      "@media (prefers-color-scheme:dark){svg{color:#f2f3f5}.a{fill:#b49cfb}}",
+    );
+  });
+
+  it("crops to the owl, stroke included", () => {
+    // Head spans x 12–52, y 12–58; half the 4-unit stroke sits outside it.
+    const [x, y, w, h] = FAVICON_VIEWBOX.split(" ").map(Number);
+    expect(w).toBe(h);
+    expect(x!).toBeLessThanOrEqual(10);
+    expect(y!).toBeLessThanOrEqual(10);
+    expect(x! + w!).toBeGreaterThanOrEqual(54);
+    expect(y! + h!).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe("crop", () => {
+  it.each(Object.keys(LOGO) as LogoMark[])(
+    "%s crop sits inside its square grid",
+    (mark) => {
+      const { x, y, w, h } = LOGO[mark].crop;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + w).toBeLessThanOrEqual(64);
+      expect(y + h).toBeLessThanOrEqual(64);
+    },
+  );
 });

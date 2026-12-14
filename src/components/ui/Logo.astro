@@ -8,7 +8,8 @@ import { LOGO, STROKE, type LogoMark } from "../../lib/logo";
 
 interface Props {
   mark: LogoMark;
-  /** Rendered size in px (square). */
+  /** Rendered height in px; the width follows the drawing (it's cropped to
+   *  its own bounds, so neighbors sit exactly the layout gap away). */
   size?: number;
   /** Accessible name. Omit when visible text next to it already names it. */
   label?: string;
@@ -17,11 +18,13 @@ interface Props {
 
 const { mark, size = 28, label, class: className } = Astro.props;
 const g = LOGO[mark];
+const { x, y, w, h } = g.crop;
+const width = Math.round(((size * w) / h) * 10) / 10;
 ---
 
 <svg
-  viewBox={g.viewBox}
-  width={size}
+  viewBox={`${x} ${y} ${w} ${h}`}
+  width={width}
   height={size}
   class:list={["shrink-0", className]}
   role={label ? "img" : undefined}

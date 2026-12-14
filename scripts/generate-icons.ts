@@ -1,6 +1,7 @@
 /**
  * Generates the icon set in public/ from the Glaux mark (src/lib/logo.ts):
- * favicon.svg, favicon.ico (32px PNG inside an ICO container),
+ * favicon.svg (transparent, follows the browser's light/dark scheme),
+ * favicon.ico (32px PNG inside an ICO container),
  * apple-touch-icon.png (180px), icon-192.png and icon-512.png (Android and
  * the web manifest; maskable, so the mark sits inside the 80% safe zone), and
  * site.webmanifest. Run with `pnpm icons` after changing the mark.
@@ -9,7 +10,7 @@
  */
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
-import { logoSvg } from "../src/lib/logo.ts";
+import { faviconSvg, logoSvg } from "../src/lib/logo.ts";
 import { site } from "../src/site.config.ts";
 
 const tile = "#15171b";
@@ -38,10 +39,20 @@ const glaux = (size: number, radius: number, scale: number) =>
 const png = (svg: string, size: number) =>
   sharp(Buffer.from(svg)).resize(size, size).png().toBuffer();
 
-// Browser tabs: a rounded tile, the owl filling most of it.
-const favicon = glaux(64, 14, 0.84);
-await writeFile("public/favicon.svg", favicon);
-await writeFile("public/favicon.ico", pngToIco(await png(favicon, 32), 32));
+// Browser tabs: no tile, the owl filling the icon, inked for the browser's
+// light or dark scheme (light tokens: fg and accent from global.css).
+await writeFile(
+  "public/favicon.svg",
+  faviconSvg({
+    light: { fg: "#1f2125", accent: "#6d3fd6" },
+    dark: { fg, accent },
+  }),
+);
+// The .ico can't switch colors, so it keeps the tile (readable on any tab).
+await writeFile(
+  "public/favicon.ico",
+  pngToIco(await png(glaux(64, 14, 0.84), 32), 32),
+);
 
 // iOS masks its own rounded corners, so the touch icon is a full square.
 await writeFile(

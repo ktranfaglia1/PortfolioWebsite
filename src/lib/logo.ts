@@ -19,6 +19,11 @@ type Shape =
 interface MarkGeometry {
   /** Offset so the drawing's visual center sits in the middle of the box. */
   viewBox: string;
+  /**
+   * The drawing's own bounds, stroke included: inline marks crop to this so
+   * the space beside them is only the layout gap, and they align with text.
+   */
+  crop: { x: number; y: number; w: number; h: number };
   /** Stroked in the text color. */
   lines: Shape[];
   /** Filled in the text color. */
@@ -32,6 +37,7 @@ export const STROKE = 4;
 export const LOGO: Record<LogoMark, MarkGeometry> = {
   glaux: {
     viewBox: "0 2 64 64",
+    crop: { x: 10, y: 10, w: 44, h: 50 },
     lines: [
       {
         tag: "path",
@@ -48,6 +54,7 @@ export const LOGO: Record<LogoMark, MarkGeometry> = {
   },
   monogram: {
     viewBox: "3.5 0 64 64",
+    crop: { x: 12, y: 7.5, w: 45.5, h: 48.5 },
     lines: [{ tag: "path", d: "M14 14V54M30 14H48M41 14V54" }],
     solids: [
       {
@@ -114,5 +121,31 @@ export function logoSvg(mark: LogoMark, o: SvgOptions): string {
     `<svg x="${offset}" y="${offset}" width="${inner}" height="${inner}" viewBox="${LOGO[mark].viewBox}">` +
     markMarkup(mark, o.fg, o.accent) +
     `</svg></svg>`
+  );
+}
+
+/**
+ * The browser-tab favicon: Glaux with no tile, cropped to the drawing (ear
+ * tufts to chin, stroke included) so it fills the icon, and inked for the
+ * browser's light or dark scheme. The .ico and app icons keep their tile:
+ * they can't switch colors, and phones need an opaque square.
+ */
+export const FAVICON_VIEWBOX = "6.5 9.5 51 51";
+
+export function faviconSvg(colors: {
+  light: { fg: string; accent: string };
+  dark: { fg: string; accent: string };
+}): string {
+  const g = LOGO.glaux;
+  const line = `fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round"`;
+  const solid = `fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"`;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${FAVICON_VIEWBOX}">` +
+    `<style>svg{color:${colors.light.fg}}.a{fill:${colors.light.accent}}` +
+    `@media (prefers-color-scheme:dark){svg{color:${colors.dark.fg}}.a{fill:${colors.dark.accent}}}</style>` +
+    g.lines.map((sh) => shapeMarkup(sh, line)).join("") +
+    g.solids.map((sh) => shapeMarkup(sh, solid)).join("") +
+    g.accent.map((sh) => shapeMarkup(sh, `class="a"`)).join("") +
+    `</svg>`
   );
 }
