@@ -136,7 +136,12 @@ const moreLink =
             <Button href="/projects" size="lg">
               View projects <ArrowRight size={18} aria-hidden="true" />
             </Button>
-            <Button href={site.files.resume} variant="secondary" size="lg">
+            <Button
+              href={site.files.resume}
+              variant="secondary"
+              download
+              size="lg"
+            >
               <Download size={18} aria-hidden="true" /> Resume
               <span class="sr-only">(PDF)</span>
             </Button>

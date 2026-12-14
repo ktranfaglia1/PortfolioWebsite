@@ -17,7 +17,9 @@ const entries = await getExperience("other");
     introWide
     back={{ href: "/experience", label: "Experience" }}
   />
-  <Container class="py-8">
+  {/* No top padding: the header's bottom padding is the gap, and the intro
+       leads straight into the timeline it describes. */}
+  <Container class="pb-8">
     <Timeline>
       {entries.map((e) => (
         <ExperienceItem entry={e} level={2} />

@@ -126,3 +126,18 @@ test.describe("contact form", () => {
     expect(posted).toBe(false);
   });
 });
+
+// A plain link opens the PDF in the browser's viewer, and some mobile viewers
+// have no save button, so every link to a resume file must download it.
+test.describe("PDF links", () => {
+  for (const route of ["/", "/resume", "/contact"]) {
+    test(`download instead of opening (${route})`, async ({ page }) => {
+      await page.goto(route);
+      const links = page.locator('a[href$=".pdf"]');
+      expect(await links.count()).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        await expect(link).toHaveAttribute("download");
+      }
+    });
+  }
+});
