@@ -62,7 +62,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
   <article>
     <header class="relative isolate overflow-hidden">
       <HeroGlow class="opacity-70" />
-      <Container class="pt-4 pb-12 sm:pt-10 sm:pb-14 xl:pt-14 xl:pb-16">
+      <Container class="pt-6 pb-12 sm:pt-8 sm:pb-14 xl:pt-10 xl:pb-16">
         <a
           href="/projects"
           class="inline-flex items-center gap-1.5 rounded-md text-sm text-fg-muted transition-colors hover:text-fg"
@@ -70,7 +70,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
           <ArrowLeft size={16} aria-hidden="true" /> All projects
         </a>
 
-        <div class="mt-10 grid gap-10 lg:grid-cols-12 xl:mt-14">
+        <div class="mt-6 grid gap-10 lg:grid-cols-12 xl:mt-8">
           <div class="lg:col-span-8">
             <p class="font-mono text-xs tracking-[0.2em] text-fg-subtle uppercase">
               {d.categories.map((c) => categoryLabels[c]).join(" · ")}
