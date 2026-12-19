@@ -157,3 +157,7 @@ The old plain-HTML site stays on the `legacy` branch as a last-resort fallback.
 ## Author
 
 **[Kyle Tranfaglia](https://github.com/ktranfaglia1)**: Software Engineer · [LinkedIn](https://www.linkedin.com/in/kyletranfaglia)
+
+## License
+
+[MIT](LICENSE)
