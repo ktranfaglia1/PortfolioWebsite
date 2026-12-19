@@ -7,13 +7,13 @@ categories: [software, web]
 stack:
   [
     TypeScript,
-    Astro,
     React,
+    Astro,
     Cloudflare Workers,
-    D1,
-    R2,
     Durable Objects,
     Node.js,
+    D1,
+    R2,
     Tailwind CSS,
     Drizzle,
     Zod,
@@ -44,23 +44,16 @@ outcomes:
 
 import CaseFigure from "../../components/content/CaseFigure.astro";
 import FlowDiagram from "../../components/content/FlowDiagram.astro";
-import viewer from "../../assets/images/projects/memoria/viewer.jpg";
 import phone from "../../assets/images/projects/memoria/phone.png";
 import albums from "../../assets/images/projects/memoria/albums.jpg";
 import admin from "../../assets/images/projects/memoria/admin.png";
 
 ## Overview
 
-Memoria is a private photo library for my family. Everyone adds photos from their phone
-or computer, and everyone browses, favorites, comments on, and organizes them in one
-shared place. The originals end up on a drive at home, with tested backups, instead of
-with a cloud photo service.
-
-I designed and built all of it: the web app, the API and database, the sync agent on
-the home PC, the backups, and the public demo.
-
-**[Try the demo](https://demo.memoria.kyletranfaglia.top)**: no account needed. It's
-the same code with sample photos, and everything you change resets overnight.
+Everyone in the family adds photos from their phone or computer, then browses,
+favorites, comments on, and organizes them in one shared place. I designed and built all
+of it: the web app, the API and database, the sync agent on the home PC, the backups,
+and the public demo.
 
 ## Why I Built It
 
@@ -87,12 +80,6 @@ and the PC collects them whenever it's awake.
   src={phone}
   alt="Three phone screens: the photo grid with a tab bar, the full-screen viewer showing a dog's first birthday, and a year-in-review slide charting the busiest month"
   caption="On a phone: the grid, the viewer, and a slide from the year in review."
-/>
-
-<CaseFigure
-  src={viewer}
-  alt="The photo viewer showing a dog, with the date, who added it, a Saved on the home PC badge, a comment and a favorite, and Original, Download, Rotate, and Delete actions"
-  caption="The viewer shows who added a photo and whether it has reached the home PC."
 />
 
 <CaseFigure
@@ -175,11 +162,10 @@ polling, and no port open at home.
 
 ## Tech Stack
 
-- **Web app:** Astro and React in TypeScript, styled with Tailwind CSS. Server-rendered
-  pages, with React only where a page needs to be interactive.
-- **Hosting:** Cloudflare Workers, with D1 (SQLite) for records through Drizzle and a
-  private R2 bucket for files, reachable only through the Worker after a session check.
-  Nothing to keep running, and nothing to pay for downloads.
+- **Web app:** Astro and React in TypeScript, styled with Tailwind CSS.
+- **Hosting:** Cloudflare Workers, with D1 (SQLite) for records through Drizzle, a
+  private R2 bucket for files, reachable only through the Worker after a session check,
+  and a Durable Object that holds the home PC's connection.
 - **Home PC:** a Node.js agent that runs TypeScript directly, plus restic for encrypted,
   verifiable backups to an external drive.
 - **Shared code:** Zod schemas used by the browser, the API, and the agent, so a change
