@@ -15,7 +15,7 @@ interface Props {
    *  It sits inside the header's top padding, so the heading lines up with
    *  pages that have no back link. */
   back?: { href: string; label: string };
-  /** Soft violet/warm glow behind the header (default on). */
+  /** Soft violet glow behind the header (default on). */
   glow?: boolean;
   /** Match the intro to the timeline's text width (pages that are one
    *  timeline, like /experience/other). */
@@ -36,7 +36,7 @@ const {
 ---
 
 <div class="relative isolate overflow-hidden">
-  {glow && <HeroGlow class="opacity-80" warm={false} />}
+  {glow && <HeroGlow class="opacity-80" />}
   <Container
     class:list={[
       "pb-12 sm:pb-14 xl:pb-16",
