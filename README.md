@@ -45,7 +45,7 @@ src/
 ├── scripts/          # Progressive-enhancement scripts
 ├── lib/              # Pure logic with unit tests
 └── styles/           # Design tokens and global styles
-scripts/deploy.sh     # Server build-and-swap script (see above)
+scripts/deploy.sh     # Server build-and-swap script (see below)
 tests/e2e/            # Playwright suites
 ```
 
@@ -53,7 +53,7 @@ tests/e2e/            # Playwright suites
 
 ## Running it on a server
 
-The site has to be built now. `pnpm build` writes plain static files to `dist/`, and **only `dist/` gets served** (the repo root is source). Nothing runs at serve time: no Node process, no env vars. The contact form posts straight to Formspree.
+The site has to be built before it's served. `pnpm build` writes plain static files to `dist/`, and **only `dist/` gets served** (the repo root is source). Nothing runs at serve time: no Node process, no env vars. The contact form posts straight to Formspree.
 
 **Build requirements:** Node 26+ (`.nvmrc`), pnpm 12.21.0 (`npm i -g pnpm@12.21.0`; Node 26 has no Corepack), git, `flock`. About 600 MB for `node_modules`; a build takes about 10 seconds.
 
@@ -63,7 +63,7 @@ pnpm install --frozen-lockfile && pnpm build
 
 ### Deploying: `scripts/deploy.sh`
 
-This replaces the daily `git pull`:
+Run this on the server instead of a plain `git pull` (a pull alone would publish source code, not the build):
 
 ```bash
 ./scripts/deploy.sh             # fetch origin/main; build and swap into dist/ if it changed
@@ -150,15 +150,9 @@ server {
 
 Quick check: `/projects` returns 200, while `/projects/`, `/projects.html` and `/CarMart/` return 301s. An unknown path returns 404 with the site's own page.
 
-### Cutover
+### Fallback
 
-As soon as the new site is merged into `main`, a plain `git pull` would start publishing source code, so the server switch and the merge happen together:
-
-1. Optional: test-build first in a separate clone with `DEPLOY_BRANCH=redesign ./scripts/deploy.sh`.
-2. Merge `redesign` → `main`, then run `deploy.sh`, point the document root at `dist/`, and swap the daily `git pull` for `deploy.sh`.
-3. Purge the Cloudflare cache once.
-
-The old site stays on the `legacy` branch (plain HTML) as a last-resort fallback.
+The old plain-HTML site stays on the `legacy` branch as a last-resort fallback.
 
 ## Author
 
