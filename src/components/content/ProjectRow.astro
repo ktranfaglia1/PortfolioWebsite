@@ -83,7 +83,11 @@ const liveHost = visitUrl
           href={visitUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="relative z-10 inline-flex min-w-0 items-center gap-1.5 font-mono [overflow-wrap:anywhere] text-lg text-accent decoration-accent/40 underline-offset-[6px] hover:underline sm:text-xl"
+          class:list={[
+            "relative z-10 inline-flex min-w-0 items-center gap-1.5 font-mono [overflow-wrap:anywhere] text-accent decoration-accent/40 underline-offset-[6px] hover:underline sm:text-xl",
+            // Long hosts (demo.memoria...) drop a size on phones so they fit on one line.
+            liveHost && liveHost.length > 24 ? "text-sm" : "text-lg",
+          ]}
         >
           {liveHost}
           <ArrowUpRight size={18} aria-hidden="true" />
