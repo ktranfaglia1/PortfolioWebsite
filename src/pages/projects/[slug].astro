@@ -90,11 +90,16 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
             <p class="mt-6 max-w-[56ch] text-lg text-fg-muted sm:text-xl">
               {d.summary}
             </p>
-            {(d.links.live || d.links.repo || showPaper) && (
+            {(d.links.live || d.links.demo || d.links.repo || showPaper) && (
               <div class="mt-8 flex flex-wrap gap-3">
                 {d.links.live && (
                   <Button href={d.links.live} external>
                     <ExternalLink size={16} aria-hidden="true" /> Live site
+                  </Button>
+                )}
+                {d.links.demo && (
+                  <Button href={d.links.demo} external>
+                    <ExternalLink size={16} aria-hidden="true" /> Try the demo
                   </Button>
                 )}
                 {d.links.repo && (

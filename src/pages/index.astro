@@ -37,8 +37,8 @@ const home = await getPage("home");
 const contact = await getPage("contact");
 const now = await getCurrentRole();
 const featured = await getProjects("featured");
-const caseStudies = featured.slice(0, 4);
-const moreWork = featured.slice(4);
+const caseStudies = featured.slice(0, 5);
+const moreWork = featured.slice(5);
 const [education] = await getEducation();
 // A short list on the home page (/experience has everything): the two
 // latest professional roles (HydroClean, from high school, stays on

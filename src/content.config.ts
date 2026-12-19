@@ -71,6 +71,8 @@ const projects = defineCollection({
         links: z
           .object({
             live: href.optional(),
+            /** A public demo with sample data, for products whose live site is private. */
+            demo: href.optional(),
             repo: href.optional(),
             paper: href.optional(),
           })

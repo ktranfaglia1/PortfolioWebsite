@@ -23,9 +23,10 @@ interface Props {
 const { project, number, level = 3, priority = false } = Astro.props;
 const d = project.data;
 const Heading = `h${level}` as "h2" | "h3";
-/** "musicpainter.org" from the live URL, shown as the visit link. */
-const liveHost = d.links.live
-  ? new URL(d.links.live).hostname.replace(/^www\./, "")
+/** "musicpainter.org" from the live (or demo) URL, shown as the visit link. */
+const visitUrl = d.links.live ?? d.links.demo;
+const liveHost = visitUrl
+  ? new URL(visitUrl).hostname.replace(/^www\./, "")
   : undefined;
 ---
 
@@ -79,10 +80,10 @@ const liveHost = d.links.live
     {liveHost && (
       <div class="mt-auto flex max-w-xl justify-center pt-10 xl:pt-12">
         <a
-          href={d.links.live}
+          href={visitUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="relative z-10 inline-flex items-center gap-1.5 font-mono text-lg text-accent decoration-accent/40 underline-offset-[6px] hover:underline sm:text-xl"
+          class="relative z-10 inline-flex min-w-0 items-center gap-1.5 font-mono [overflow-wrap:anywhere] text-lg text-accent decoration-accent/40 underline-offset-[6px] hover:underline sm:text-xl"
         >
           {liveHost}
           <ArrowUpRight size={18} aria-hidden="true" />

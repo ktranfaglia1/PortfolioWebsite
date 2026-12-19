@@ -66,6 +66,7 @@
   order: 5
   items:
     - { name: Replit, icon: replit }
+    - { name: Cloudflare Workers, icon: cloudflareworkers }
     - { name: AWS, icon: aws }
     - { name: Google Cloud Storage, icon: googlecloudstorage }
     - { name: Resend, icon: resend }
@@ -73,4 +74,5 @@
     - { name: Playwright, glyph: testing }
     - { name: ClamAV, glyph: security }
     - { name: Git, icon: git }
+    - { name: GitHub Actions, icon: githubactions }
     - { name: Linux, icon: linux }

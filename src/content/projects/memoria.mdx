@@ -1,0 +1,208 @@
+---
+title: Memoria
+summary: A private photo library for a household, with an always-on cloud inbox and a sync agent that moves originals to a home PC with verified backups.
+tier: featured
+order: 1
+categories: [software, web]
+stack:
+  [
+    TypeScript,
+    Astro,
+    React,
+    Cloudflare Workers,
+    D1,
+    R2,
+    Durable Objects,
+    Node.js,
+    Tailwind CSS,
+    Drizzle,
+    Zod,
+    Better Auth,
+    restic,
+    Vitest,
+  ]
+role: Designer & sole engineer
+context: Personal project · Open source
+start: 2026-11-27
+end: present
+links:
+  demo: https://demo.memoria.kyletranfaglia.top
+  repo: https://github.com/ktranfaglia1/Memoria
+# Screenshots come from the public demo (sample photos, made-up family),
+# never the family library.
+cover:
+  src: ../../assets/images/projects/memoria/gallery.jpg
+  alt: Memoria's photo grid in the demo, with a Your 2026 in photos card, filters by person, and photos grouped by month
+outcomes:
+  - value: "2"
+    label: verified copies before a cloud original is deleted
+  - value: "0"
+    label: ports opened on the home PC
+  - value: "281"
+    label: automated tests
+---
+
+import CaseFigure from "../../components/content/CaseFigure.astro";
+import FlowDiagram from "../../components/content/FlowDiagram.astro";
+import viewer from "../../assets/images/projects/memoria/viewer.jpg";
+import phone from "../../assets/images/projects/memoria/phone.png";
+import admin from "../../assets/images/projects/memoria/admin.png";
+
+## Overview
+
+Memoria is a private photo library for a small household. Everyone adds photos from
+their phone or computer, and the whole family browses, favorites, comments on, and
+organizes them in one shared place. The originals end up on a drive at home, not with
+a cloud photo service.
+
+The catch is that the home PC isn't always on, and nobody should have to think about
+whether it is. So uploads go to a cloud inbox that is always online, and a sync agent on
+the PC collects the originals whenever it's awake. I designed and built all of it: the
+web app, the API, the database, the sync agent, backups, and the public demo.
+
+**[Try the demo](https://demo.memoria.kyletranfaglia.top)**: no account needed. It's the
+same code filled with sample photos, where you can favorite, comment, make albums,
+rotate and delete photos. Everything resets every night.
+
+## How a Photo Gets Home
+
+<FlowDiagram
+  caption="From a phone to the home drive, with a checksum at every hand-off."
+  steps={[
+    {
+      label: "Hash on the device",
+      detail:
+        "The browser computes each file's SHA-256 and skips anything already in the library.",
+    },
+    {
+      label: "Upload to the inbox",
+      detail:
+        "Photos and videos go to a private R2 bucket, which rejects a file whose hash doesn't match.",
+    },
+    {
+      label: "Previews right away",
+      detail:
+        "Thumbnails are made on the device, so new photos appear for everyone at once.",
+    },
+    {
+      label: "Sync to the PC",
+      detail:
+        "The agent downloads, checks the hash, saves to disk, reads it back, and checks again.",
+    },
+    {
+      label: "Back up",
+      detail:
+        "An encrypted restic snapshot on an external drive, confirmed photo by photo.",
+    },
+    {
+      label: "Clear the cloud copy",
+      detail:
+        "Only then is the cloud original deleted. Thumbnails stay, so the gallery works with the PC off.",
+    },
+  ]}
+/>
+
+The rule behind the whole design: **a photo is never in fewer than two verified places.**
+A cloud original is deleted only after the PC has saved it, re-read it, and matched its
+hash, and a backup has confirmed it holds that exact file.
+
+## Architecture
+
+Memoria is a TypeScript monorepo with three parts: an Astro and React web app, a Node.js
+sync agent for the home Windows PC, and a shared package of Zod schemas both use, so the
+browser, the API, and the agent agree on every request.
+
+The site runs on **Cloudflare Workers**. Photo records, albums, comments, and upload
+history live in **D1** (SQLite) through Drizzle, and files live in a private **R2**
+bucket that's only reachable through the Worker, after a session check. There are no
+public bucket URLs and no storage keys outside Cloudflare.
+
+The home PC never accepts a connection. The agent keeps **one outgoing WebSocket** open
+to a **Durable Object**, which lets the site show whether the PC is on, ask it to sync
+15 minutes after a batch of uploads finishes, and request an original that's only on the
+drive. The agent uploads a copy, which the site removes from the cloud a day later.
+There's no polling: the agent syncs when it connects, so starting up and waking from
+sleep are covered too.
+
+## Things That Can Go Wrong
+
+Most of the engineering is in the failure cases, because these are photos people can't
+take again:
+
+- **Uploads recover.** Large files and videos go up in resumable multipart chunks with
+  retries and a stall watchdog. Uploads pause when the phone goes offline, and problems
+  are reported to the admin page automatically.
+- **The agent never overwrites or deletes.** It refuses to replace a different file with
+  the same name, and when a photo is removed for good, its original moves to a
+  "Removed from Memoria" folder instead of being deleted. A crash mid-run is finished by
+  the next run, with nothing saved twice.
+- **Backups are tested, not assumed.** A one-click test restore brings back random
+  photos, checks their hashes, and has restic re-read part of the backup. The agent also
+  copies the database weekly and keeps a copy only after it loads into an empty database
+  with every row.
+- **Deleting is reversible.** Deleted photos sit in Recently deleted for 30 days, and a
+  daily cron job purges only what's past that window.
+- **Cloudflare's limits are handled.** D1 refuses statements with more than 100 bound
+  values, which big upload batches ran into. Lookups now run in batches, and the
+  gallery query is shaped to match its index.
+
+## For the Family
+
+The other half of the work was making it something non-technical relatives actually use.
+Memoria installs to an iPhone home screen as a full-screen app, with a tab bar, pinch to
+zoom, and larger-text and light/dark options. Beyond the gallery and albums, it has
+favorites and comments per person, search, filters by who added a photo, On this day,
+a slideshow for the TV, and a year in review. Admins can import a whole Google Photos or
+iCloud export on the PC, so years of photos come in without passing through the cloud.
+
+<CaseFigure
+  src={viewer}
+  alt="The photo viewer showing a dog, with the date, who added it, a Saved on the home PC badge, and Original, Download, Rotate, and Delete actions"
+  caption="The viewer shows who added a photo and whether it has reached the home PC."
+/>
+
+<CaseFigure
+  src={phone}
+  alt="Three phone screens: the photo grid with a tab bar, the full-screen viewer, and a year-in-review slide charting the busiest month"
+  caption="On a phone: the grid, the viewer, and a slide from the year in review."
+/>
+
+An admin page shows the system's health at a glance: whether the PC is on, its recent
+syncs, the last backup and test restore, how full the cloud inbox is, and any upload
+problems. A weekly email reminds admins to plug in the backup drive, but only when photos
+are waiting.
+
+<CaseFigure
+  src={admin}
+  alt="The admin page with status tiles for the home PC, backup, test restore, cloud inbox and problems, a list of recent syncs, and upload problems"
+  caption="Admin, with the demo's sample data: PC status, syncs, backups, and upload problems."
+/>
+
+## Security and Privacy
+
+Sign-in is Google only, limited to an allowlist kept in the database. Every route needs a
+session except sign-in and a health check, and the agent's routes need its token, of
+which only a hash is stored. Admin pages check the role on the server and return a 404
+otherwise. Pages are sent with a strict Content Security Policy, and deploys run through
+GitHub Actions with pinned actions and secrets scoped to a production environment.
+
+## The Public Demo
+
+I wanted people to be able to try Memoria without ever touching the family's photos. The
+demo is the same code deployed as a **second Worker** with its own database and bucket,
+and no binding to the family library, the home PC, or email. Visitors enter as anonymous
+guests, and a short allowlist in the middleware decides which changes a guest can make.
+
+Guests don't affect each other: albums, favorites, comments, and deletions are stored per
+guest, and rotating a photo only turns it in that guest's browser. Upload and Admin run
+as a tour: the uploader makes previews on the device and stops before anything is sent,
+and the admin page shows made-up data built from the clock. Totals and request rates are
+capped per guest, and a nightly job undoes everything visitors did.
+
+## How I Built It
+
+I planned Memoria in phases, from a working upload-and-sync path to the household features
+and then the demo, and shipped each one through pull requests with CI. I built it with
+Claude Code as a coding agent, under my own design decisions, reviews, and tests:
+281 Vitest tests cover the upload logic, the agent's sync, backup and restore paths, and
+the demo's rules.
