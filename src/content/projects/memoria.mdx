@@ -34,12 +34,12 @@ cover:
   src: ../../assets/images/projects/memoria/gallery.jpg
   alt: Memoria's photo grid in the demo, with a Your 2026 in photos card, filters by person, and photos grouped by month
 outcomes:
+  - value: "2"
+    label: verified copies before any cloud delete
+  - value: "0"
+    label: open ports at home; the PC only dials out
   - value: 24/7
     label: uploads and browsing, even with the home PC off
-  - value: "3"
-    label: apps from one TypeScript codebase
-  - value: Live
-    label: in use by my family, with a public demo
 ---
 
 import CaseFigure from "../../components/content/CaseFigure.astro";
@@ -100,6 +100,31 @@ and the PC collects them whenever it's awake.
   alt="The Albums page with Favorites, a family member's picks, and albums for Fall, Summer, and Spring 2026, plus Recently deleted"
   caption="Albums, favorites, and Recently deleted, which keeps deleted photos for 30 days."
 />
+
+## Design Decisions
+
+Photo services are built for everyone, so they feel like products. I wanted Memoria to
+feel like ours: a family album first, shared by default, with a warm, home-like look
+(paper and ink by day, lamplight by night) instead of a modern dashboard. It's built
+around how a family actually uses photos, from who added each one to a slideshow for the
+TV and a year in review. That's what I enjoyed most: taking a familiar kind of app and
+designing every part of it around one family's exact needs. Most choices came down to
+the same few goals: keep it simple, keep it fast, and keep the photos safe.
+
+- **Data in as few places as possible.** The originals have one home, the drive at home,
+  and the cloud is only an inbox that empties as photos arrive. Small previews stay in the
+  cloud, so browsing never depends on the PC.
+- **Few things to rely on.** One Cloudflare account hosts the app, the database, and the
+  files, and sign-in is Google with an allowlist, so there are no passwords to store.
+- **A web app, not an App Store app.** It installs from Safari or Chrome and runs the same
+  on a phone, a laptop, and the TV, with no developer fee or review queue.
+- **The PC dials out, never in.** One outgoing connection instead of port forwarding or a
+  VPN means nothing at home is exposed to the internet, and nobody touches the router.
+- **Serverless on purpose.** Workers, D1, and R2 leave no server to patch or keep running,
+  and charge nothing for downloads.
+- **Fast where a family notices.** Pages are rendered on the server, with React only
+  where a page needs it, and previews are made on the phone, so a new photo shows up for
+  everyone right away.
 
 ## How It Works
 
@@ -204,6 +229,6 @@ and request rates are capped, and a nightly job puts everything back.
 
 I planned Memoria in phases, from a working upload-and-sync path to the family features
 and then the demo, and shipped each through pull requests with CI. I built it with
-Claude Code as a coding agent, under my own design decisions, reviews, and tests: close
-to 300 Vitest tests cover the upload logic, the agent's sync, backup and restore paths,
-and the demo's rules.
+Claude Code as a coding agent, under my own design decisions, reviews, and tests. Vitest
+tests cover the upload logic, the agent's sync, backup and restore paths, and the demo's
+rules.
