@@ -62,7 +62,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
   <article>
     <header class="relative isolate overflow-hidden">
       <HeroGlow class="opacity-70" />
-      <Container class="pt-4 pb-12 sm:pt-10 sm:pb-14 xl:pt-14 xl:pb-16">
+      <Container class="pt-6 pb-10 sm:pt-8 sm:pb-12 xl:pt-10 xl:pb-12">
         <a
           href="/projects"
           class="inline-flex items-center gap-1.5 rounded-md text-sm text-fg-muted transition-colors hover:text-fg"
@@ -70,7 +70,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
           <ArrowLeft size={16} aria-hidden="true" /> All projects
         </a>
 
-        <div class="mt-10 grid gap-10 lg:grid-cols-12 xl:mt-14">
+        <div class="mt-6 grid gap-10 lg:grid-cols-12 xl:mt-8">
           <div class="lg:col-span-8">
             <p class="font-mono text-xs tracking-[0.2em] text-fg-subtle uppercase">
               {d.categories.map((c) => categoryLabels[c]).join(" · ")}
@@ -133,7 +133,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
         {d.outcomes.length > 0 && (
           <dl
             class:list={[
-              "mt-12 grid grid-cols-2 gap-6 border-y border-line py-8 xl:mt-16",
+              "mt-10 grid grid-cols-2 gap-6 border-y border-line py-6 xl:mt-12 xl:py-8",
               d.outcomes.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
             ]}
             aria-label="Outcomes"
@@ -169,7 +169,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
         <ImagePlaceholder label={`${d.title} screenshot`} />
       )}
 
-      <div class="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-10 xl:mt-24">
+      <div class="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10 xl:mt-16">
         {showToc && (
           <nav
             aria-label="On this page"
@@ -284,7 +284,7 @@ const isLanguage = (s: string) => (languages as readonly string[]).includes(s);
   </article>
 
   {around && (
-    <Container class="mt-24">
+    <Container class="mt-16">
       <nav
         aria-label="More projects"
         class="grid gap-4 border-t border-line pt-10 sm:grid-cols-2"

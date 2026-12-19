@@ -161,13 +161,13 @@
 @layer components {
   .prose {
     @apply max-w-[68ch] text-fg-muted;
-    line-height: 1.75;
+    line-height: 1.7;
   }
   .prose > * + * {
-    margin-top: 1.25em;
+    margin-top: 1em;
   }
   .prose h2 {
-    @apply mt-12 text-xl font-semibold text-fg sm:text-2xl;
+    @apply mt-10 text-xl font-semibold text-fg sm:text-2xl;
   }
   .prose h3 {
     @apply mt-8 text-lg font-semibold text-fg;

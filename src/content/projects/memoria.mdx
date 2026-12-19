@@ -7,13 +7,13 @@ categories: [software, web]
 stack:
   [
     TypeScript,
-    Astro,
     React,
+    Astro,
     Cloudflare Workers,
-    D1,
-    R2,
     Durable Objects,
     Node.js,
+    D1,
+    R2,
     Tailwind CSS,
     Drizzle,
     Zod,
@@ -34,33 +34,26 @@ cover:
   src: ../../assets/images/projects/memoria/gallery.jpg
   alt: Memoria's photo grid in the demo, with a Your 2026 in photos card, filters by person, and photos grouped by month
 outcomes:
+  - value: "2"
+    label: verified copies before any cloud delete
+  - value: "0"
+    label: open ports at home; the PC only dials out
   - value: 24/7
     label: uploads and browsing, even with the home PC off
-  - value: "3"
-    label: apps from one TypeScript codebase
-  - value: Live
-    label: in use by my family, with a public demo
 ---
 
 import CaseFigure from "../../components/content/CaseFigure.astro";
 import FlowDiagram from "../../components/content/FlowDiagram.astro";
-import viewer from "../../assets/images/projects/memoria/viewer.jpg";
 import phone from "../../assets/images/projects/memoria/phone.png";
 import albums from "../../assets/images/projects/memoria/albums.jpg";
 import admin from "../../assets/images/projects/memoria/admin.png";
 
 ## Overview
 
-Memoria is a private photo library for my family. Everyone adds photos from their phone
-or computer, and everyone browses, favorites, comments on, and organizes them in one
-shared place. The originals end up on a drive at home, with tested backups, instead of
-with a cloud photo service.
-
-I designed and built all of it: the web app, the API and database, the sync agent on
-the home PC, the backups, and the public demo.
-
-**[Try the demo](https://demo.memoria.kyletranfaglia.top)**: no account needed. It's
-the same code with sample photos, and everything you change resets overnight.
+Everyone in the family adds photos from their phone or computer, then browses,
+favorites, comments on, and organizes them in one shared place. I designed and built all
+of it: the web app, the API and database, the sync agent on the home PC, the backups,
+and the public demo.
 
 ## Why I Built It
 
@@ -90,16 +83,35 @@ and the PC collects them whenever it's awake.
 />
 
 <CaseFigure
-  src={viewer}
-  alt="The photo viewer showing a dog, with the date, who added it, a Saved on the home PC badge, a comment and a favorite, and Original, Download, Rotate, and Delete actions"
-  caption="The viewer shows who added a photo and whether it has reached the home PC."
-/>
-
-<CaseFigure
   src={albums}
   alt="The Albums page with Favorites, a family member's picks, and albums for Fall, Summer, and Spring 2026, plus Recently deleted"
   caption="Albums, favorites, and Recently deleted, which keeps deleted photos for 30 days."
 />
+
+## Design Decisions
+
+Photo services are built for everyone, so they feel like products. I wanted Memoria to
+feel like ours: a family album first, shared by default, with a warm, home-like look
+(paper and ink by day, lamplight by night) instead of a modern dashboard. It's built
+around how a family actually uses photos, from who added each one to a slideshow for the
+TV and a year in review. That's what I enjoyed most: taking a familiar kind of app and
+designing every part of it around one family's exact needs. Most choices came down to
+the same few goals: keep it simple, keep it fast, and keep the photos safe.
+
+- **Data in as few places as possible.** The originals have one home, the drive at home,
+  and the cloud is only an inbox that empties as photos arrive. Small previews stay in the
+  cloud, so browsing never depends on the PC.
+- **Few things to rely on.** One Cloudflare account hosts the app, the database, and the
+  files, and sign-in is Google with an allowlist, so there are no passwords to store.
+- **A web app, not an App Store app.** It installs from Safari or Chrome and runs the same
+  on a phone, a laptop, and the TV, with no developer fee or review queue.
+- **The PC dials out, never in.** One outgoing connection instead of port forwarding or a
+  VPN means nothing at home is exposed to the internet, and nobody touches the router.
+- **Serverless on purpose.** Workers, D1, and R2 leave no server to patch or keep running,
+  and charge nothing for downloads.
+- **Fast where a family notices.** Pages are rendered on the server, with React only
+  where a page needs it, and previews are made on the phone, so a new photo shows up for
+  everyone right away.
 
 ## How It Works
 
@@ -150,11 +162,10 @@ polling, and no port open at home.
 
 ## Tech Stack
 
-- **Web app:** Astro and React in TypeScript, styled with Tailwind CSS. Server-rendered
-  pages, with React only where a page needs to be interactive.
-- **Hosting:** Cloudflare Workers, with D1 (SQLite) for records through Drizzle and a
-  private R2 bucket for files, reachable only through the Worker after a session check.
-  Nothing to keep running, and nothing to pay for downloads.
+- **Web app:** Astro and React in TypeScript, styled with Tailwind CSS.
+- **Hosting:** Cloudflare Workers, with D1 (SQLite) for records through Drizzle, a
+  private R2 bucket for files, reachable only through the Worker after a session check,
+  and a Durable Object that holds the home PC's connection.
 - **Home PC:** a Node.js agent that runs TypeScript directly, plus restic for encrypted,
   verifiable backups to an external drive.
 - **Shared code:** Zod schemas used by the browser, the API, and the agent, so a change
@@ -204,6 +215,6 @@ and request rates are capped, and a nightly job puts everything back.
 
 I planned Memoria in phases, from a working upload-and-sync path to the family features
 and then the demo, and shipped each through pull requests with CI. I built it with
-Claude Code as a coding agent, under my own design decisions, reviews, and tests: close
-to 300 Vitest tests cover the upload logic, the agent's sync, backup and restore paths,
-and the demo's rules.
+Claude Code as a coding agent, under my own design decisions, reviews, and tests. Vitest
+tests cover the upload logic, the agent's sync, backup and restore paths, and the demo's
+rules.

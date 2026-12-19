@@ -15,7 +15,7 @@ interface Props {
    *  It sits inside the header's top padding, so the heading lines up with
    *  pages that have no back link. */
   back?: { href: string; label: string };
-  /** Soft violet/warm glow behind the header (default on). */
+  /** Soft violet glow behind the header (default on). */
   glow?: boolean;
   /** Match the intro to the timeline's text width (pages that are one
    *  timeline, like /experience/other). */
@@ -41,7 +41,7 @@ const {
     class:list={[
       "pb-12 sm:pb-14 xl:pb-16",
       // The back link plus its margin is 2.5rem, taken out of the top padding.
-      back ? "pt-4 sm:pt-10 xl:pt-14" : "pt-14 sm:pt-20 xl:pt-24",
+      back ? "pt-2 sm:pt-4 xl:pt-6" : "pt-12 sm:pt-14 xl:pt-16",
       className,
     ]}
   >

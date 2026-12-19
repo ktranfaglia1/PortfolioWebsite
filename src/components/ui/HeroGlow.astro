@@ -1,5 +1,6 @@
 ---
-/** Decorative violet + warm glow behind a hero. Purely visual. */
+/** Decorative violet glow behind a hero. Purely visual. (The only warm glow
+ *  on the site is the one around the home page portrait.) */
 interface Props {
   class?: string;
 }
@@ -17,10 +18,6 @@ const { class: className } = Astro.props;
     class="absolute -top-[20%] -left-[10%] h-[70%] w-[60%] rounded-full opacity-60 blur-3xl"
     style="background: radial-gradient(closest-side, var(--accent-subtle), transparent 70%);"
   ></div>
-  <div
-    class="absolute top-[10%] right-[-10%] h-[80%] w-[50%] rounded-full opacity-[0.16] blur-3xl"
-    style="background: radial-gradient(closest-side, var(--warm), transparent 70%);"
-  ></div>
   <!-- Fine grain dithers the soft gradients so they don't band into rings
        (most visible on light backgrounds). -->
   <div class="hero-grain absolute inset-0"></div>
@@ -32,9 +29,7 @@ const { class: className } = Astro.props;
     opacity: 0.05;
     mix-blend-mode: overlay;
     /* Only where the glows are, fading out with them, so no edge shows. */
-    mask-image:
-      radial-gradient(35% 45% at 20% 15%, #000, transparent),
-      radial-gradient(30% 50% at 92% 50%, #000, transparent);
+    mask-image: radial-gradient(35% 45% at 20% 15%, #000, transparent);
   }
   :global(:root[data-theme="light"]) .hero-grain {
     opacity: 0.09;
