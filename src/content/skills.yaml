@@ -29,6 +29,7 @@
     - { name: Zod, icon: zod }
     - { name: Recharts, glyph: chart }
     - { name: Astro, icon: astro }
+    - { name: PWA, icon: pwa }
     - { name: HTML, icon: html5 }
     - { name: CSS, icon: css }
     - { name: HTML5 Canvas, glyph: canvas }
@@ -39,9 +40,12 @@
     - { name: Node.js, icon: nodedotjs }
     - { name: Express, icon: express }
     - { name: PostgreSQL, icon: postgresql }
+    - { name: SQLite, icon: sqlite }
     - { name: Drizzle ORM, icon: drizzle }
     - { name: pgvector, glyph: vector }
     - { name: Passport, icon: passport }
+    - { name: Better Auth, icon: betterauth }
+    - { name: WebSockets, glyph: realtime }
     - { name: Flask, icon: flask }
     - { name: MySQL, icon: mysql }
     - { name: pandas, icon: pandas }
@@ -67,6 +71,7 @@
   items:
     - { name: Replit, icon: replit }
     - { name: Cloudflare Workers, icon: cloudflareworkers }
+    - { name: Cloudflare D1 & R2, icon: cloudflare }
     - { name: AWS, icon: aws }
     - { name: Google Cloud Storage, icon: googlecloudstorage }
     - { name: Resend, icon: resend }

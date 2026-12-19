@@ -10,6 +10,7 @@ export const skillGlyphs = [
   "security",
   "canvas",
   "testing",
+  "realtime",
 ] as const;
 export type SkillGlyphName = (typeof skillGlyphs)[number];
 

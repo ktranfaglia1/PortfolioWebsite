@@ -106,6 +106,22 @@ The rule behind the whole design: **a photo is never in fewer than two verified 
 A cloud original is deleted only after the PC has saved it, re-read it, and matched its
 hash, and a backup has confirmed it holds that exact file.
 
+## Design Decisions
+
+- **A cloud inbox in front of a home vault.** Uploading straight to the PC would fail
+  whenever it's asleep, and keeping everything in the cloud means paying for storage
+  forever. The inbox only holds originals until they're safe at home, while small
+  previews stay in the cloud so browsing never depends on the PC.
+- **A home-screen web app, not a native app.** It installs on an iPhone from Safari, with
+  no App Store review or developer fee, and the same code runs on a phone, a laptop, and
+  the TV.
+- **Cloudflare for everything hosted.** Workers, D1, and R2 sit side by side, there's no
+  server to keep running, and R2 charges nothing for downloads. Because the inbox empties
+  as photos reach home, a family's library fits in the free tiers.
+- **TypeScript end to end.** The web app, the API, and the PC agent share one language
+  and one set of schemas, so a change to what a request looks like is checked everywhere
+  at once.
+
 ## Architecture
 
 Memoria is a TypeScript monorepo with three parts: an Astro and React web app, a Node.js
